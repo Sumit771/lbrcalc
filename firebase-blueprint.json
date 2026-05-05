@@ -1,0 +1,128 @@
+{
+  "entities": {
+    "WorkEntry": {
+      "title": "Work Entry",
+      "description": "A single construction work entry (bricks, tiles, expenses)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "siteName": { "type": "string" },
+        "oldBricks": {
+          "type": "object",
+          "properties": {
+            "quantity": { "type": "number" },
+            "rate": { "type": "number" }
+          },
+          "required": ["quantity", "rate"]
+        },
+        "newBricks": {
+          "type": "object",
+          "properties": {
+            "quantity": { "type": "number" },
+            "rate": { "type": "number" }
+          },
+          "required": ["quantity", "rate"]
+        },
+        "tileWork": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "oldTiles": {
+              "type": "object",
+              "properties": {
+                "quantity": { "type": "number" },
+                "rate": { "type": "number" }
+              }
+            },
+            "newTiles": {
+              "type": "object",
+              "properties": {
+                "quantity": { "type": "number" },
+                "rate": { "type": "number" }
+              }
+            }
+          }
+        },
+        "expense": { "type": "number" },
+        "totalWorkValue": { "type": "number" },
+        "netProfit": { "type": "number" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["id", "userId", "date", "siteName", "totalWorkValue", "netProfit", "createdAt"]
+    },
+    "LedgerRecord": {
+      "title": "Ledger Record",
+      "description": "Daily master ledger entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "krishan": { "type": "number" },
+        "labour": { "type": "number" }
+      },
+      "required": ["id", "userId", "date", "krishan", "labour"]
+    },
+    "LabourRecord": {
+      "title": "Labour Record",
+      "description": "Individual labour detail record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "name": { "type": "string" },
+        "amount": { "type": "number" }
+      },
+      "required": ["id", "userId", "date", "name", "amount"]
+    }
+  },
+  "firestore": {
+    "/entries/{entryId}": {
+      "schema": "WorkEntry",
+      "description": "Collection of all work entries"
+    },
+    "/settings/{userId}": {
+      "schema": "UserSettings",
+      "description": "User specific settings and defaults"
+    },
+    "/ledger/{recordId}": {
+      "schema": "LedgerRecord",
+      "description": "Daily master ledger records"
+    },
+    "/labour/{recordId}": {
+      "schema": "LabourRecord",
+      "description": "Individual labour detail records"
+    },
+    "/saved_names/{nameId}": {
+      "title": "Saved Name",
+      "description": "Master list of names for easy selection",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "userId": { "type": "string" },
+          "name": { "type": "string" },
+          "createdAt": { "type": "number" }
+        },
+        "required": ["id", "userId", "name", "createdAt"]
+      }
+    },
+    "/scheduled_dates/{dateId}": {
+      "title": "Scheduled Date",
+      "description": "Dates pre-selected for bulk ledger entries",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "userId": { "type": "string" },
+          "date": { "type": "string", "format": "date" },
+          "label": { "type": "string" }
+        },
+        "required": ["id", "userId", "date"]
+      }
+    }
+  }
+}

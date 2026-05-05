@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <title>निर्माण हिसाब · प्रो संस्करण</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f0f5fe; color: #1e293b; }
+        .tab-button.active { background: #1e4bd2; color: white; box-shadow: 0 10px 15px -3px rgba(30, 75, 210, 0.2); }
+        .print-only { display: none; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; padding: 0; }
+            .shadow-xl, .shadow-2xl { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+        }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Navigation -->
+    <div class="max-w-5xl mx-auto px-4 py-6 no-print">
+        <div class="bg-white p-2 rounded-full shadow-sm border border-[#e2e8f0] flex gap-2">
+            <button onclick="switchTab('calc')" id="btn-calc" class="tab-button active flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-full text-sm font-bold transition-all duration-300">
+                <span>📐 वर्क कैलकुलेटर</span>
+            </button>
+            <button onclick="switchTab('history')" id="btn-history" class="tab-button flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-full text-sm font-bold transition-all duration-300 text-[#64748b] hover:bg-[#f8fafc]">
+                <span>📋 सेव की गई एंट्री</span>
+            </button>
+            <button onclick="switchTab('stats')" id="btn-stats" class="tab-button flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-full text-sm font-bold transition-all duration-300 text-[#64748b] hover:bg-[#f8fafc]">
+                <span>📊 एडवांस्ड फीचर्स</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4">
+        <!-- Tab: Calculator -->
+        <section id="tab-calc" class="space-y-8">
+            <div class="bg-white/90 backdrop-blur-md p-8 rounded-[28px] border border-white/50 shadow-xl shadow-blue-900/5">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="w-2 h-8 bg-[#1e4bd2] rounded-full"></div>
+                    <h2 class="text-2xl font-bold tracking-tight">🧱 ईंट / टाइल कार्य विवरण</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div class="space-y-2">
+                        <label class="text-sm font-bold text-[#475569] flex items-center gap-2">📅 काम की तारीख</label>
+                        <input type="date" id="input-date" class="w-full px-5 py-3 bg-white border border-[#e2e8f0] rounded-[20px] focus:ring-4 focus:ring-[#1e4bd2]/10 focus:border-[#1e4bd2] outline-none transition-all font-medium">
+                    </div>
+                    <div class="space-y-2 relative">
+                        <label class="text-sm font-bold text-[#475569] flex items-center gap-2">👤 नाम / साइट</label>
+                        <input type="text" id="input-site" placeholder="जैसे: रमेश जी का मकान" class="w-full px-5 py-3 bg-white border border-[#e2e8f0] rounded-[20px] focus:ring-4 focus:ring-[#1e4bd2]/10 focus:border-[#1e4bd2] outline-none transition-all font-medium" list="site-list">
+                        <datalist id="site-list"></datalist>
+                    </div>
+                </div>
+
+                <div class="space-y-8">
+                    <!-- Bricks -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-bold uppercase tracking-widest text-[#1e4bd2]">🧱 ईंट कार्य</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="grid grid-cols-2 gap-3 p-4 bg-[#f8fafc] rounded-[24px] border border-[#e2e8f0]">
+                                <div class="space-y-1.5">
+                                    <span class="text-[10px] font-bold text-[#94a3b8] uppercase">पुरानी (Qty)</span>
+                                    <input type="number" id="brick-old-qty" placeholder="0" class="w-full px-3 py-2 border border-[#e2e8f0] rounded-[14px] outline-none focus:border-[#1e4bd2]">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <span class="text-[10px] font-bold text-[#94a3b8] uppercase">रेट (₹/1000)</span>
+                                    <input type="number" id="brick-old-rate" placeholder="0" class="w-full px-3 py-2 border border-[#e2e8f0] rounded-[14px] outline-none focus:border-[#1e4bd2]">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 p-4 bg-[#f8fafc] rounded-[24px] border border-[#e2e8f0]">
+                                <div class="space-y-1.5">
+                                    <span class="text-[10px] font-bold text-[#94a3b8] uppercase">नयी (Qty)</span>
+                                    <input type="number" id="brick-new-qty" placeholder="0" class="w-full px-3 py-2 border border-[#e2e8f0] rounded-[14px] outline-none focus:border-[#1e4bd2]">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <span class="text-[10px] font-bold text-[#94a3b8] uppercase">रेट (₹/1000)</span>
+                                    <input type="number" id="brick-new-rate" placeholder="0" class="w-full px-3 py-2 border border-[#e2e8f0] rounded-[14px] outline-none focus:border-[#1e4bd2]">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tiles Toggle -->
+                    <div class="pt-2">
+                        <button onclick="toggleTiles()" class="flex items-center gap-3 group">
+                            <div id="tile-toggle" class="w-12 h-6 rounded-full bg-[#cbd5e1] transition-all relative flex items-center px-1">
+                                <div id="tile-dot" class="w-4 h-4 bg-white rounded-full transition-transform translate-x-0"></div>
+                            </div>
+                            <span class="text-sm font-bold text-[#475569] group-hover:text-[#1e4bd2] transition-colors">🧩 टाइल कार्य जोड़ें</span>
+                        </button>
+                    </div>
+
+                    <!-- Tiles Section -->
+                    <div id="tile-section" class="hidden space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="grid grid-cols-2 gap-3 p-4 bg-[#f8fafc] rounded-[24px] border border-[#e2e8f0]">
+                                <div class="space-y-1.5">
+                                    <span class="text-[10px] font-bold text-[#94a3b8] uppercase">पुरानी टाइल (Qty)</span>
+                                    <input type="number" id="tile-old-qty" placeholder="0" class="w-full px-3 py-2 border border-[#e2e8f0] rounded-[14px] outline-none focus:border-[#1e4bd2]">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <span class="text-[10px] font-bold text-[#94a3b8] uppercase">रेट (₹/1000)</span>
+                                    <input type="number" id="tile-old-rate" placeholder="0" class="w-full px-3 py-2 border border-[#e2e8f0] rounded-[14px] outline-none focus:border-[#1e4bd2]">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 p-4 bg-[#f8fafc] rounded-[24px] border border-[#e2e8f0]">
+                                <div class="space-y-1.5">
+                                    <span class="text-[10px] font-bold text-[#94a3b8] uppercase">नयी टाइल (Qty)</span>
+                                    <input type="number" id="tile-new-qty" placeholder="0" class="w-full px-3 py-2 border border-[#e2e8f0] rounded-[14px] outline-none focus:border-[#1e4bd2]">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <span class="text-[10px] font-bold text-[#94a3b8] uppercase">रेट (₹/1000)</span>
+                                    <input type="number" id="tile-new-rate" placeholder="0" class="w-full px-3 py-2 border border-[#e2e8f0] rounded-[14px] outline-none focus:border-[#1e4bd2]">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Expense -->
+                    <div class="space-y-2">
+                        <label class="text-sm font-bold text-[#475569] flex items-center gap-2">💸 कुल खर्चा (स्वयं डालें)</label>
+                        <input type="number" id="input-expense" placeholder="खर्चा राशि यहाँ लिखें..." class="w-full px-5 py-3 bg-white border border-[#e2e8f0] rounded-[20px] focus:ring-4 focus:ring-rose-500/10 focus:border-rose-500 outline-none transition-all font-bold text-rose-600">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-12">
+                    <button onclick="calculate()" class="w-full bg-[#1e4bd2] text-white font-bold py-4 rounded-full hover:shadow-lg hover:shadow-blue-200 transition-all active:scale-95">✨ कैलकुलेट करें</button>
+                    <button onclick="resetForm()" class="w-full bg-white text-[#475569] font-bold py-4 rounded-full border border-[#e2e8f0] hover:bg-[#f8fafc] transition-all active:scale-95">🔄 रीसेट</button>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div id="results-view" class="hidden bg-white rounded-[28px] border border-[#e2e8f0] shadow-2xl overflow-hidden">
+                <div class="bg-[#f8fafc] p-8 border-b border-[#e2e8f0]">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-[#1e4bd2] rounded-2xl flex items-center justify-center text-white text-xl">📐</div>
+                            <div>
+                                <p class="text-xs font-bold text-[#94a3b8] uppercase tracking-widest">साइट समरी</p>
+                                <p id="res-site" class="text-xl font-bold">-</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-bold text-[#94a3b8] uppercase tracking-widest">तारीख</p>
+                            <p id="res-date" class="font-bold">-</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10">
+                        <div class="bg-white p-6 rounded-[24px] border border-[#eef2f6]">
+                            <h4 class="text-sm font-bold text-[#1e4bd2] uppercase tracking-[0.2em] mb-4 border-b-2 border-[#cbd5e1] pb-2">🧱 ईंट कार्य</h4>
+                            <div id="brick-rows" class="space-y-2"></div>
+                            <div class="border-t border-[#e2e8f0] mt-3 pt-3 flex justify-between font-bold text-[#1e4bd2]">
+                                <span>कुल ईंट</span><span id="res-brick-total">₹0</span>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-[24px] border border-[#eef2f6]">
+                            <h4 class="text-sm font-bold text-[#1e4bd2] uppercase tracking-[0.2em] mb-4 border-b-2 border-[#cbd5e1] pb-2">🧩 टाइल कार्य</h4>
+                            <div id="tile-rows" class="space-y-2"></div>
+                            <div class="border-t border-[#e2e8f0] mt-3 pt-3 flex justify-between font-bold text-[#1e4bd2]">
+                                <span>कुल टाइल</span><span id="res-tile-total">₹0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-8">
+                    <div class="bg-gradient-to-br from-white to-[#f1f5f9] border border-[#d9e2ef] rounded-[24px] p-6 space-y-4">
+                        <div class="flex justify-between items-center text-sm font-bold">
+                            <span class="text-[#64748b]">📌 कुल काम</span>
+                            <span id="res-grand-work" class="text-[#0e9f6e] text-lg">₹0</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm font-bold">
+                            <span class="text-[#64748b]">💸 कुल खर्चा</span>
+                            <span id="res-grand-expense" class="text-rose-500">₹0</span>
+                        </div>
+                        <div class="pt-4 border-t border-[#d9e2ef] flex justify-between items-center">
+                            <span id="res-profit-label" class="text-lg font-bold flex items-center gap-2">बचत</span>
+                            <span id="res-profit-val" class="text-3xl font-extrabold tracking-tighter">₹0</span>
+                        </div>
+                    </div>
+                    <button onclick="saveEntry()" class="w-full bg-[#1e4bd2] text-white font-bold py-5 rounded-full mt-8 shadow-xl shadow-blue-200 text-lg">💾 एंट्री सेव करें</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab: History -->
+        <section id="tab-history" class="hidden space-y-8">
+            <div class="flex items-center justify-between border-b border-[#e2e8f0] pb-6 no-print">
+                <h2 class="text-2xl font-bold tracking-tight border-l-8 border-[#1e4bd2] pl-4">📋 सेव की गई एंट्रियां</h2>
+                <div class="flex gap-3">
+                    <button onclick="exportCSV()" class="px-6 py-2.5 rounded-full border border-[#e2e8f0] bg-white font-bold text-sm">📥 CSV</button>
+                    <button onclick="window.print()" class="px-6 py-2.5 rounded-full border border-[#e2e8f0] bg-white font-bold text-sm">🖨️ प्रिंट</button>
+                    <button onclick="clearAll()" class="px-6 py-2.5 rounded-full border border-rose-100 bg-rose-50 text-rose-600 font-bold text-sm">🗑️ मिटाएं</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 no-print">
+                <div class="bg-white p-6 rounded-[24px] border border-[#e2e8f0]"><p class="text-[10px] font-bold text-[#94a3b8] uppercase mb-2">कुल काम</p><div id="total-work" class="text-2xl font-black text-[#1e4bd2]">₹0</div></div>
+                <div class="bg-white p-6 rounded-[24px] border border-[#e2e8f0]"><p class="text-[10px] font-bold text-[#94a3b8] uppercase mb-2">कुल खर्चा</p><div id="total-expense" class="text-2xl font-black text-rose-600">₹0</div></div>
+                <div class="bg-white p-6 rounded-[24px] border border-[#e2e8f0]"><p class="text-[10px] font-bold text-[#94a3b8] uppercase mb-2">नेट बचत/टूट</p><div id="total-profit" class="text-2xl font-black">₹0</div></div>
+            </div>
+
+            <div id="entries-list" class="space-y-6"></div>
+        </section>
+
+        <!-- Tab: Stats -->
+        <section id="tab-stats" class="hidden space-y-12">
+            <div id="stats-summary" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-[32px] border border-[#e2e8f0] h-[400px]"><canvas id="barChart"></canvas></div>
+                <div class="bg-white p-8 rounded-[32px] border border-[#e2e8f0] h-[400px]"><canvas id="lineChart"></canvas></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-md border-t border-[#e2e8f0] py-3 text-center no-print">
+        <p class="text-[10px] text-[#64748b] font-bold uppercase tracking-widest">ईंट / टाइल कार्य कैलकुलेटर • प्रो संस्करण</p>
+    </footer>
+
+    <script>
+        let currentTab = 'calc';
+        let entries = JSON.parse(localStorage.getItem('nh_entries') || '[]');
+        let settings = JSON.parse(localStorage.getItem('nh_settings') || '{"dOBR":0,"dNBR":0,"dOTR":0,"dNTR":0}');
+        let tileEnabled = false;
+        let lastCalc = null;
+
+        const hindiMonths = ["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+        const formatDate = (d) => {
+            const date = new Date(d);
+            return `${date.getDate()} ${hindiMonths[date.getMonth()]} ${date.getFullYear()}`;
+        };
+
+        function switchTab(tab) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('.tab-button').forEach(b => {
+                b.classList.remove('active', 'text-white');
+                b.classList.add('text-[#64748b]', 'hover:bg-[#f8fafc]');
+            });
+            
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            document.getElementById(`btn-${tab}`).classList.add('active');
+            currentTab = tab;
+            if(tab === 'history') renderHistory();
+            if(tab === 'stats') renderStats();
+            window.scrollTo(0,0);
+        }
+
+        function toggleTiles() {
+            tileEnabled = !tileEnabled;
+            const section = document.getElementById('tile-section');
+            const toggle = document.getElementById('tile-toggle');
+            const dot = document.getElementById('tile-dot');
+            if(tileEnabled) {
+                section.classList.remove('hidden');
+                toggle.classList.replace('bg-[#cbd5e1]', 'bg-[#1e4bd2]');
+                dot.classList.replace('translate-x-0', 'translate-x-6');
+            } else {
+                section.classList.add('hidden');
+                toggle.classList.replace('bg-[#1e4bd2]', 'bg-[#cbd5e1]');
+                dot.classList.replace('translate-x-6', 'translate-x-0');
+            }
+        }
+
+        function calculate() {
+            const site = document.getElementById('input-site').value;
+            const date = document.getElementById('input-date').value || new Date().toISOString().split('T')[0];
+            if(!site) return alert('साइट का नाम लिखें');
+
+            const data = {
+                oldB: { q: Number(document.getElementById('brick-old-qty').value), r: Number(document.getElementById('brick-old-rate').value) },
+                newB: { q: Number(document.getElementById('brick-new-qty').value), r: Number(document.getElementById('brick-new-rate').value) },
+                tile: { 
+                    e: tileEnabled,
+                    oldT: { q: Number(document.getElementById('tile-old-qty').value), r: Number(document.getElementById('tile-old-rate').value) },
+                    newT: { q: Number(document.getElementById('tile-new-qty').value), r: Number(document.getElementById('tile-new-rate').value) }
+                },
+                exp: Number(document.getElementById('input-expense').value)
+            };
+
+            const oBT = (data.oldB.q * data.oldB.r)/1000;
+            const nBT = (data.newB.q * data.newB.r)/1000;
+            const oTT = data.tile.e ? (data.tile.oldT.q * data.tile.oldT.r)/1000 : 0;
+            const nTT = data.tile.e ? (data.tile.newT.q * data.tile.newT.r)/1000 : 0;
+            
+            const totalWork = oBT + nBT + oTT + nTT;
+            const profit = totalWork - data.exp;
+
+            lastCalc = { ...data, site, date, oBT, nBT, oTT, nTT, totalWork, profit };
+
+            document.getElementById('res-site').textContent = site;
+            document.getElementById('res-date').textContent = formatDate(date);
+            document.getElementById('brick-rows').innerHTML = `
+                <div class="flex justify-between py-1"><span>पुरानी (${data.oldB.q})</span><span>₹${oBT.toFixed(0)}</span></div>
+                <div class="flex justify-between py-1"><span>नयी (${data.newB.q})</span><span>₹${nBT.toFixed(0)}</span></div>
+            `;
+            document.getElementById('res-brick-total').textContent = `₹${(oBT + nBT).toFixed(0)}`;
+            
+            document.getElementById('tile-rows').innerHTML = data.tile.e ? `
+                <div class="flex justify-between py-1"><span>पुरानी (${data.tile.oldT.q})</span><span>₹${oTT.toFixed(0)}</span></div>
+                <div class="flex justify-between py-1"><span>नयी (${data.tile.newT.q})</span><span>₹${nTT.toFixed(0)}</span></div>
+            ` : '<p class="text-xs italic text-gray-400">शामिल नहीं</p>';
+            document.getElementById('res-tile-total').textContent = `₹${(oTT + nTT).toFixed(0)}`;
+            
+            document.getElementById('res-grand-work').textContent = `₹ ${totalWork.toLocaleString('en-IN')}`;
+            document.getElementById('res-grand-expense').textContent = `₹ ${data.exp.toLocaleString('en-IN')}`;
+            
+            const pLabel = document.getElementById('res-profit-label');
+            const pVal = document.getElementById('res-profit-val');
+            pLabel.innerHTML = profit >= 0 ? '<span class="bg-emerald-100 text-emerald-600 px-2 rounded">🟢</span> बचत' : '<span class="bg-rose-100 text-rose-600 px-2 rounded">🔴</span> टूट';
+            pVal.textContent = `${profit >= 0 ? '+' : '-'} ₹ ${Math.abs(profit).toLocaleString('en-IN')}`;
+            pVal.className = `text-3xl font-extrabold tracking-tighter ${profit >= 0 ? 'text-[#0e9f6e]' : 'text-rose-600'}`;
+
+            document.getElementById('results-view').classList.remove('hidden');
+            window.scrollTo({ top: document.getElementById('results-view').offsetTop, behavior: 'smooth' });
+        }
+
+        function saveEntry() {
+            if(!lastCalc) return;
+            entries.unshift({ ...lastCalc, id: Date.now() });
+            localStorage.setItem('nh_entries', JSON.stringify(entries));
+            
+            settings = { dOBR: lastCalc.oldB.r, dNBR: lastCalc.newB.r, dOTR: lastCalc.tile.oldT.r, dNTR: lastCalc.tile.newT.r };
+            localStorage.setItem('nh_settings', JSON.stringify(settings));
+            
+            alert('एंट्री सेव कर दी गई है!');
+            switchTab('history');
+            resetForm();
+        }
+
+        function resetForm() {
+            document.getElementById('input-site').value = '';
+            document.querySelectorAll('input[type="number"]').forEach(i => i.value = '');
+            if(tileEnabled) toggleTiles();
+            document.getElementById('results-view').classList.add('hidden');
+            document.getElementById('input-date').value = new Date().toISOString().split('T')[0];
+            initSettings();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('entries-list');
+            const summary = { work: 0, exp: 0, profit: 0 };
+            list.innerHTML = '';
+            
+            entries.forEach(e => {
+                summary.work += e.totalWork;
+                summary.exp += e.exp;
+                summary.profit += e.profit;
+
+                const div = document.createElement('div');
+                div.className = "bg-white rounded-[24px] border border-[#e2e8f0] p-6 flex flex-col md:flex-row justify-between items-center gap-4";
+                div.innerHTML = `
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[10px] font-bold bg-gray-100 px-2 py-0.5 rounded-full">${formatDate(e.date)}</span>
+                            <h4 class="font-bold">${e.site}</h4>
+                        </div>
+                        <p class="text-[10px] text-gray-400 uppercase font-bold">ईंट: ₹${(e.oBT+e.nBT).toFixed(0)} (${e.oldB.q + e.newB.q}) | टाइल: ₹${(e.oTT+e.nTT).toFixed(0)} (${e.tile.e ? (e.tile.oldT.q + e.tile.newT.q) : 0})</p>
+                    </div>
+                    <div class="flex items-center gap-8 text-right">
+                        <div>
+                            <p class="text-[10px] text-gray-400 font-bold uppercase">काम/खर्चा</p>
+                            <p class="text-sm font-bold text-blue-600">₹${e.totalWork.toLocaleString()} <span class="text-gray-300">/</span> <span class="text-rose-500">₹${e.exp.toLocaleString()}</span></p>
+                        </div>
+                        <div class="min-w-[100px]">
+                            <p class="text-[10px] text-gray-400 font-bold uppercase">${e.profit >= 0 ? 'बचत' : 'टूट'}</p>
+                            <p class="text-xl font-black ${e.profit >= 0 ? 'text-[#0e9f6e]' : 'text-rose-600'}">${e.profit >= 0 ? '+' : '-'}₹${Math.abs(e.profit).toLocaleString()}</p>
+                        </div>
+                        <div class="flex gap-2 no-print">
+                            <button onclick="editEntry(${e.id})" class="p-2 bg-blue-50 text-blue-600 rounded-xl hover:bg-blue-100 transition-colors">✏️</button>
+                            <button onclick="deleteEntry(${e.id})" class="p-2 bg-rose-50 text-rose-500 rounded-xl hover:bg-rose-100 transition-colors">🗑️</button>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+
+            document.getElementById('total-work').textContent = `₹${summary.work.toLocaleString()}`;
+            document.getElementById('total-expense').textContent = `₹${summary.exp.toLocaleString()}`;
+            document.getElementById('total-profit').textContent = `${summary.profit >= 0 ? '+' : '-'}₹${Math.abs(summary.profit).toLocaleString()}`;
+            document.getElementById('total-profit').className = `text-2xl font-black ${summary.profit >= 0 ? 'text-[#0e9f6e]' : 'text-rose-600'}`;
+            
+            if(entries.length === 0) list.innerHTML = '<div class="py-20 text-center opacity-30 font-bold">कोई डेटा नहीं मिला।</div>';
+        }
+
+        function editEntry(id) {
+            const entry = entries.find(e => e.id === id);
+            if(!entry) return;
+
+            document.getElementById('input-site').value = entry.site;
+            document.getElementById('input-date').value = entry.date;
+            document.getElementById('brick-old-qty').value = entry.oldB.q || '';
+            document.getElementById('brick-old-rate').value = entry.oldB.r || '';
+            document.getElementById('brick-new-qty').value = entry.newB.q || '';
+            document.getElementById('brick-new-rate').value = entry.newB.r || '';
+            
+            if(entry.tile.e && !tileEnabled) toggleTiles();
+            if(!entry.tile.e && tileEnabled) toggleTiles();
+            
+            if(entry.tile.e) {
+                document.getElementById('tile-old-qty').value = entry.tile.oldT.q || '';
+                document.getElementById('tile-old-rate').value = entry.tile.oldT.r || '';
+                document.getElementById('tile-new-qty').value = entry.tile.newT.q || '';
+                document.getElementById('tile-new-rate').value = entry.tile.newT.r || '';
+            }
+
+            document.getElementById('input-expense').value = entry.exp || '';
+            document.getElementById('results-view').classList.add('hidden');
+            
+            switchTab('calc');
+        }
+
+        function deleteEntry(id) {
+            if(!confirm('डिलीट करें?')) return;
+            entries = entries.filter(e => e.id !== id);
+            localStorage.setItem('nh_entries', JSON.stringify(entries));
+            renderHistory();
+        }
+
+        function clearAll() {
+            if(!confirm('सब मिटाएं?')) return;
+            entries = [];
+            localStorage.setItem('nh_entries', '[]');
+            renderHistory();
+        }
+
+        function exportCSV() {
+            let csv = "तारीख,साइट,कुल काम,खर्चा,नफा/नुकसान\n";
+            entries.forEach(e => csv += `${e.date},${e.site},${e.totalWork},${e.exp},${e.profit}\n`);
+            const blob = new Blob(["\ufeff"+csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Report_${new Date().toLocaleDateString()}.csv`;
+            a.click();
+        }
+
+        let barChart, lineChart;
+        function renderStats() {
+            const totalWork = entries.reduce((a,c) => a + (c.totalWork || 0), 0);
+            const totalProfit = entries.reduce((a,c) => a + (c.profit || 0), 0);
+            const totalBrick = entries.reduce((a,c) => a + ((c.oBT || 0) + (c.nBT || 0)), 0);
+            const totalBrickQty = entries.reduce((acc, curr) => acc + (curr.oldB?.q || 0) + (curr.newB?.q || 0), 0);
+            const totalTile = entries.reduce((a,c) => a + ((c.oTT || 0) + (c.nTT || 0)), 0);
+            const totalTileQty = entries.reduce((acc, curr) => acc + (curr.tile?.e ? ((curr.tile.oldT?.q || 0) + (curr.tile.newT?.q || 0)) : 0), 0);
+            const totalExp = entries.reduce((a,c) => a + (c.exp || 0), 0);
+            
+            document.getElementById('stats-summary').innerHTML = `
+                <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden transition-all hover:shadow-md">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-[#f0f5fe] rounded-bl-full -mr-6 -mt-6"></div>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">एंट्रीज़</p>
+                    <p class="text-3xl font-black text-[#1e293b]">📋 ${entries.length}</p>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden transition-all hover:shadow-md">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-[#f0f5fe] rounded-bl-full -mr-6 -mt-6"></div>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">कुल काम</p>
+                    <p class="text-3xl font-black text-blue-600">💰 ₹${totalWork.toLocaleString()}</p>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden transition-all hover:shadow-md">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-[#f0f5fe] rounded-bl-full -mr-6 -mt-6"></div>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">बचत/टूट</p>
+                    <p class="text-3xl font-black ${totalProfit >= 0 ? 'text-[#0e9f6e]' : 'text-rose-600'}">${totalProfit >= 0 ? '📈' : '📉'} ₹${totalProfit.toLocaleString()}</p>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden transition-all hover:shadow-md">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-[#f0f5fe] rounded-bl-full -mr-6 -mt-6"></div>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">कुल ईंट काम</p>
+                    <p class="text-3xl font-black text-[#1e293b]">🧱 ₹${totalBrick.toLocaleString()}</p>
+                    <p class="text-[10px] font-bold text-[#94a3b8] uppercase mt-1 italic">${totalBrickQty.toLocaleString()} ईंटें</p>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden transition-all hover:shadow-md">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-[#f0f5fe] rounded-bl-full -mr-6 -mt-6"></div>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">कुल टाइल काम</p>
+                    <p class="text-3xl font-black text-[#1e293b]">🧩 ₹${totalTile.toLocaleString()}</p>
+                    <p class="text-[10px] font-bold text-[#94a3b8] uppercase mt-1 italic">${totalTileQty.toLocaleString()} टाइलें</p>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden transition-all hover:shadow-md">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-[#f0f5fe] rounded-bl-full -mr-6 -mt-6"></div>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">कुल खर्चा</p>
+                    <p class="text-3xl font-black text-rose-600">💸 ₹${totalExp.toLocaleString()}</p>
+                </div>
+            `;
+
+            if(entries.length === 0) return;
+
+            const chartEntries = [...entries].reverse().slice(-10);
+            const labels = chartEntries.map(e => e.site.substring(0,8));
+            
+            if(barChart) barChart.destroy();
+            if(lineChart) lineChart.destroy();
+
+            barChart = new Chart(document.getElementById('barChart'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'वैल्यू', data: chartEntries.map(e => e.totalWork), backgroundColor: '#1e4bd2', borderRadius: 8 },
+                        { label: 'खर्चा', data: chartEntries.map(e => e.exp), backgroundColor: '#e2e8f0', borderRadius: 8 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } } }
+            });
+
+            lineChart = new Chart(document.getElementById('lineChart'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{ label: 'प्रॉफ़िट (ट्रेड)', data: chartEntries.map(e => e.profit), borderColor: '#1e4bd2', tension: 0.4, borderWidth: 4, pointRadius: 5 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        function initSettings() {
+            document.getElementById('brick-old-rate').value = settings.dOBR || '';
+            document.getElementById('brick-new-rate').value = settings.dNBR || '';
+            document.getElementById('tile-old-rate').value = settings.dOTR || '';
+            document.getElementById('tile-new-rate').value = settings.dNTR || '';
+            
+            const names = [...new Set(entries.map(e => e.site))];
+            document.getElementById('site-list').innerHTML = names.map(n => `<option value="${n}">`).join('');
+            document.getElementById('input-date').value = new Date().toISOString().split('T')[0];
+        }
+
+        window.onload = initSettings;
+    </script>
+</body>
+</html>
